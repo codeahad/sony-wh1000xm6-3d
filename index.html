@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONY WH-1000XM6 — Spatial Acoustic Atelier</title>
+  <meta name="description" content="Interactive 3D architectural showcase of the Sony WH-1000XM6 flagship wireless noise-canceling headphones with real-time PBR materials, exploded acoustic anatomy, and spatial sound." />
+
+  <!-- Typography with zero-failure system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- SCENE 00: PRELOADER & ENTRY CURTAIN -->
+  <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Initializing 3D Studio">
+    <div class="preloader__inner">
+      <div class="preloader__emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="preloader__svg">
+          <circle cx="60" cy="60" r="52" class="emblem-ring emblem-ring--outer" />
+          <circle cx="60" cy="60" r="38" class="emblem-ring emblem-ring--inner" />
+          <!-- Minimal geometric headphone arch mark -->
+          <path d="M32 68 V56 C32 39 44 28 60 28 C76 28 88 39 88 56 V68" class="emblem-arch" />
+          <rect x="25" y="61" width="11" height="24" rx="5.5" class="emblem-cup" />
+          <rect x="84" y="61" width="11" height="24" rx="5.5" class="emblem-cup" />
+        </svg>
+      </div>
+      <div class="preloader__meta">
+        <span class="preloader__brand">SONY // WH-1000XM6</span>
+        <span class="preloader__sub">TOKYO · MINATO / ACOUSTIC ATELIER</span>
+      </div>
+      <div class="preloader__progress-wrap">
+        <div class="preloader__bar">
+          <div id="preloader-fill" class="preloader__fill"></div>
+        </div>
+        <div class="preloader__readout">
+          <span id="preloader-stage" class="mono">INITIALIZING WEBGL SOFTBOX</span>
+          <span id="preloader-pct" class="mono">000%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED FULL-BLEED 3D STAGE -->
+  <div id="webgl-stage" class="webgl-stage" aria-label="Interactive 3D Sony WH-1000XM6 model. Drag to orbit.">
+    <canvas id="webgl-canvas"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+    <div class="stage-grid-hairline" aria-hidden="true"></div>
+  </div>
+
+  <!-- CUSTOM RETICLE CURSOR (Desktop Fine Pointer Only) -->
+  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+    <div class="custom-cursor__ring"></div>
+    <div class="custom-cursor__dot"></div>
+    <span id="cursor-label" class="custom-cursor__label mono">ORBIT 3D</span>
+  </div>
+
+  <!-- STICKY MINIMAL TOP BAR -->
+  <header class="topbar" id="topbar">
+    <a href="#scene-01" class="topbar__brand" data-cursor="TOP" aria-label="Sony WH-1000XM6 Home">
+      <svg class="topbar__mark" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35" />
+        <path d="M10 21 V16 C10 11.2 13.6 8 18 8 C22.4 8 26 11.2 26 16 V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="7.5" y="18.5" width="4" height="8.5" rx="2" fill="currentColor" />
+        <rect x="24.5" y="18.5" width="4" height="8.5" rx="2" fill="currentColor" />
+      </svg>
+      <div class="topbar__brand-text">
+        <span class="topbar__logo">SONY</span>
+        <span class="topbar__model mono">WH-1000XM6 // ATELIER</span>
+      </div>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Scene navigation">
+      <a href="#scene-01" class="nav-link is-active" data-scene-target="0" data-cursor="JUMP">01 STAGE</a>
+      <a href="#scene-02" class="nav-link" data-scene-target="1" data-cursor="JUMP">02 CRAFT</a>
+      <a href="#scene-03" class="nav-link" data-scene-target="2" data-cursor="INSPECT">03 ANATOMY</a>
+      <a href="#scene-04" class="nav-link" data-scene-target="3" data-cursor="CUSTOMIZE">04 ATELIER</a>
+      <a href="#scene-05" class="nav-link" data-scene-target="4" data-cursor="SELECT">05 EDITIONS</a>
+    </nav>
+
+    <div class="topbar__actions">
+      <button id="theme-toggle" class="chip-btn mono" type="button" aria-pressed="false" data-cursor="LIGHTING" title="Toggle Studio Lighting">
+        <span class="chip-btn__icon" aria-hidden="true">◐</span>
+        <span id="theme-label">STUDIO: DARK</span>
+      </button>
+
+      <button id="audio-toggle" class="chip-btn mono" type="button" aria-pressed="false" data-cursor="AUDIO" title="Toggle Spatial Sound Engine">
+        <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="audio-label">SOUND: OFF</span>
+      </button>
+
+      <button id="snapshot-btn" class="icon-btn" type="button" data-cursor="CAPTURE" aria-label="Capture 3D Studio PNG" title="Export 3D Studio Snapshot">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2" />
+          <circle cx="12" cy="12" r="3.5" />
+        </svg>
+      </button>
+
+      <button id="nav-reserve-btn" class="cta-pill mono" type="button" data-cursor="RESERVE">
+        RESERVE
+      </button>
+    </div>
+  </header>
+
+  <!-- RIGHT-EDGE VERTICAL PROGRESS SPINE -->
+  <aside class="progress-spine" aria-label="Scroll progress indicator">
+    <div class="progress-spine__counter mono">
+      <span id="spine-current">01</span>
+      <span class="progress-spine__sep">/</span>
+      <span>05</span>
+    </div>
+    <div class="progress-spine__track">
+      <div id="spine-fill" class="progress-spine__fill"></div>
+      <div class="progress-spine__dots">
+        <button class="spine-dot is-active" type="button" data-scene-target="0" aria-label="Scene 01 Hero Stage"></button>
+        <button class="spine-dot" type="button" data-scene-target="1" aria-label="Scene 02 Macro Craft"></button>
+        <button class="spine-dot" type="button" data-scene-target="2" aria-label="Scene 03 Exploded Anatomy"></button>
+        <button class="spine-dot" type="button" data-scene-target="3" aria-label="Scene 04 Material Atelier"></button>
+        <button class="spine-dot" type="button" data-scene-target="4" aria-label="Scene 05 Editions"></button>
+      </div>
+    </div>
+    <span id="spine-name" class="progress-spine__label mono">HERO STAGE</span>
+  </aside>
+
+  <!-- MAIN SCROLL CHOREOGRAPHY -->
+  <main id="scroll-container" class="scroll-container">
+
+    <!-- SCENE 01: HERO STAGE (Scroll 0%) -->
+    <section id="scene-01" class="scene scene--hero scene--left" data-scene-index="0" data-scene-name="HERO STAGE">
+      <div class="scene__viewport-spacer" aria-hidden="true"></div>
+      <div class="scene__content hero-panel">
+        <div class="eyebrow-badge mono">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>EDITION 06 // SPATIAL ACOUSTIC INSTRUMENT</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="hero-title__line">SILENCE,</span>
+          <span class="hero-title__serif">Sculpted</span>
+          <span class="hero-title__line">IN CARBON &amp; TITANIUM.</span>
+        </h1>
+
+        <p class="hero-subcopy">
+          Re-engineered with the dual-core <strong>QN3 HD Processor</strong>, twelve beamforming acoustic sensors, and the long-awaited return of exposed-titanium folding hinges.
+        </p>
+
+        <div class="hero-ctas">
+          <button id="hero-explore-btn" class="btn btn--primary" type="button" data-cursor="INSPECT">
+            <span>EXPLORE ARCHITECTURE</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" />
+            </svg>
+          </button>
+
+          <button id="hero-reset-btn" class="btn btn--ghost" type="button" data-cursor="RESET">
+            <span>RESET 3D ANGLE</span>
+          </button>
+
+          <button id="hero-fold-btn" class="btn btn--ghost mono" type="button" aria-pressed="false" data-cursor="FOLD">
+            <span id="fold-btn-label">FOLD HINGES</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM TELEMETRY HUD BAR -->
+      <div class="hero-hud">
+        <div class="hero-hud__specs mono">
+          <div class="hud-spec">
+            <span class="hud-spec__key">CHASSIS</span>
+            <span class="hud-spec__val">254G CARBON COMPOSITE</span>
+          </div>
+          <div class="hud-spec">
+            <span class="hud-spec__key">TRANSDUCER</span>
+            <span class="hud-spec__val">30MM DOME · QN3 ANC</span>
+          </div>
+          <div class="hud-spec hud-spec--interactive">
+            <span class="hud-spec__dot" aria-hidden="true"></span>
+            <span class="hud-spec__val">DRAG ANYWHERE TO ORBIT 3D</span>
+          </div>
+        </div>
+
+        <div class="scroll-cue mono" aria-hidden="true">
+          <span>SCROLL TO DISSECT</span>
+          <span class="scroll-cue__line"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 02: MACRO PHILOSOPHY & CRAFT (Scroll ~25%) -->
+    <section id="scene-02" class="scene scene--right" data-scene-index="1" data-scene-name="MACRO CRAFT">
+      <div class="scene__viewport-spacer" aria-hidden="true"></div>
+      <article class="glass-card editorial-card" data-cursor="READ">
+        <div class="card-header mono">
+          <span>02 // MACRO PHILOSOPHY</span>
+          <span class="card-coord">35.6284° N · 139.7408° E</span>
+        </div>
+
+        <h2 class="section-title">
+          Foldable Precision, <span class="serif-italic">Reborn.</span>
+        </h2>
+
+        <p class="section-copy">
+          Every millimeter of the <strong>WH-1000XM6</strong> resolves mechanical tension with Japanese watchmaking tolerances. A wider asymmetrical headband relieves crown fatigue while titanium-reinforced folding knuckles bring pocketable origami back to the flagship silhouette.
+        </p>
+
+        <ol class="pillar-list">
+          <li class="pillar-item">
+            <span class="pillar-num mono">01</span>
+            <div class="pillar-body">
+              <h3>Exposed Titanium Folding Hinges</h3>
+              <p>Precision clevis knuckles and stepless slider arms fold earcups cleanly inward while resisting torsional stress.</p>
+            </div>
+          </li>
+          <li class="pillar-item">
+            <span class="pillar-num mono">02</span>
+            <div class="pillar-body">
+              <h3>Flush 12-Mic Beamforming Matrix</h3>
+              <p>Micro-perforated stainless grilles sit flush inside the ovoid cup perimeter to suppress wind shear and capture pure voice harmonics.</p>
+            </div>
+          </li>
+          <li class="pillar-item">
+            <span class="pillar-num mono">03</span>
+            <div class="pillar-body">
+              <h3>Tactile Eyes-Free Ergonomics</h3>
+              <p>A signature concave circular power button pairs beside an elongated NC/AMB strip so fingertips distinguish modes instantaneously.</p>
+            </div>
+          </li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- SCENE 03: EXPLODED ARCHITECTURE & SUBSYSTEM INSPECTOR (Scroll ~50%) -->
+    <section id="scene-03" class="scene scene--left" data-scene-index="2" data-scene-name="ANATOMY">
+      <div class="scene__viewport-spacer" aria-hidden="true"></div>
+      <div class="glass-card inspector-card" data-cursor="INSPECT">
+        <div class="card-header mono">
+          <span>03 // EXPLODED ARCHITECTURE</span>
+          <span id="explode-pct-badge" class="accent-tag">EXPANSION: 000%</span>
+        </div>
+
+        <h2 class="section-title">
+          Acoustic <span class="serif-italic">Dissection</span>
+        </h2>
+
+        <!-- Axial Separation Slider -->
+        <div class="control-block">
+          <div class="control-block__top">
+            <label for="explode-slider" class="mono">AXIAL SEPARATION</label>
+            <div class="control-block__pills">
+              <button id="explode-sync-btn" class="mini-pill is-active mono" type="button" title="Link expansion to page scroll">
+                SYNC SCROLL
+              </button>
+              <button id="inspector-fold-btn" class="mini-pill mono" type="button" title="Toggle folding hinges">
+                FOLD
+              </button>
+            </div>
+          </div>
+          <input id="explode-slider" class="range-slider" type="range" min="0" max="100" value="85" aria-label="Axial Separation Percentage" />
+        </div>
+
+        <!-- Subsystem Isolation Tabs -->
+        <div class="control-block">
+          <span class="control-label mono">ISOLATE SUBSYSTEM LAYER</span>
+          <div class="layer-tabs" role="tablist" aria-label="Headphone subsystem layers">
+            <button class="layer-tab is-active mono" type="button" role="tab" aria-selected="true" data-layer="all">
+              ALL LAYERS
+            </button>
+            <button class="layer-tab mono" type="button" role="tab" aria-selected="false" data-layer="01">
+              01 SHELL &amp; ARCH
+            </button>
+            <button class="layer-tab mono" type="button" role="tab" aria-selected="false" data-layer="02">
+              02 HINGE &amp; 12-MIC
+            </button>
+            <button class="layer-tab mono" type="button" role="tab" aria-selected="false" data-layer="03">
+              03 QN3 &amp; 30MM DRIVER
+            </button>
+            <button class="layer-tab mono" type="button" role="tab" aria-selected="false" data-layer="04">
+              04 EARPAD &amp; CORE
+            </button>
+            <button class="layer-tab mono" type="button" role="tab" aria-selected="false" data-layer="05">
+              05 INDUCTION DOCK
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Spec Box -->
+        <div class="telemetry-box" aria-live="polite">
+          <div class="telemetry-row">
+            <span class="telemetry-key mono">SUBSYSTEM</span>
+            <span id="spec-subsystem" class="telemetry-val">FULL ACOUSTIC ASSEMBLY</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-key mono">MATERIAL</span>
+            <span id="spec-material" class="telemetry-val">CARBON COMPOSITE / TI-6AL-4V</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-key mono">TOLERANCE</span>
+            <span id="spec-tolerance" class="telemetry-val">±0.02 MM CNC MATCHED</span>
+          </div>
+          <div class="telemetry-notes">
+            <span class="telemetry-key mono">NOTES</span>
+            <p id="spec-notes">Five nested acoustic and mechanical planes operating in phase-locked silence. Select any subsystem above to isolate and inspect internal geometry.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 04: LIVE MATERIAL & FINISH ATELIER (Scroll ~75%) -->
+    <section id="scene-04" class="scene scene--right" data-scene-index="3" data-scene-name="ATELIER">
+      <div class="scene__viewport-spacer" aria-hidden="true"></div>
+      <div class="glass-card atelier-card" data-cursor="CUSTOMIZE">
+        <div class="card-header mono">
+          <span>04 // LIVE MATERIAL ATELIER</span>
+          <span class="accent-tag">REAL-TIME PBR</span>
+        </div>
+
+        <h2 class="section-title">
+          Tactile <span class="serif-italic">Coatings</span>
+        </h2>
+
+        <p class="section-copy">
+          Select an anodized finish below to morph metallic specular response, carbon-composite grain, studio accent lighting, and harmonic wave coloration in real time.
+        </p>
+
+        <div class="swatch-grid" role="radiogroup" aria-label="Select WH-1000XM6 finish">
+          <button class="swatch-card is-selected" type="button" role="radio" aria-checked="true" data-finish="obsidian">
+            <span class="swatch-orb" style="--orb-a:#16181D; --orb-b:#E87B35;"></span>
+            <span class="swatch-info">
+              <strong class="swatch-name">Obsidian Matte</strong>
+              <span class="swatch-meta mono">ROUGH 0.48 · COPPER ACCENT</span>
+            </span>
+          </button>
+
+          <button class="swatch-card" type="button" role="radio" aria-checked="false" data-finish="silver">
+            <span class="swatch-orb" style="--orb-a:#D4D7DD; --orb-b:#38BDF8;"></span>
+            <span class="swatch-info">
+              <strong class="swatch-name">Platinum Silver</strong>
+              <span class="swatch-meta mono">METAL 0.62 · GLACIER ACCENT</span>
+            </span>
+          </button>
+
+          <button class="swatch-card" type="button" role="radio" aria-checked="false" data-finish="midnight">
+            <span class="swatch-orb" style="--orb-a:#162238; --orb-b:#60A5FA;"></span>
+            <span class="swatch-info">
+              <strong class="swatch-name">Midnight Blue</strong>
+              <span class="swatch-meta mono">ROUGH 0.40 · COBALT ACCENT</span>
+            </span>
+          </button>
+
+          <button class="swatch-card" type="button" role="radio" aria-checked="false" data-finish="champagne">
+            <span class="swatch-orb" style="--orb-a:#8E8377; --orb-b:#F5C27B;"></span>
+            <span class="swatch-info">
+              <strong class="swatch-name">Smoky Titanium</strong>
+              <span class="swatch-meta mono">METAL 0.78 · CHAMPAGNE</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="pbr-telemetry mono">
+          <div class="pbr-cell">
+            <span>BASE COAT</span>
+            <strong id="pbr-coat">#16181D</strong>
+          </div>
+          <div class="pbr-cell">
+            <span>METALNESS</span>
+            <strong id="pbr-metal">0.28</strong>
+          </div>
+          <div class="pbr-cell">
+            <span>ROUGHNESS</span>
+            <strong id="pbr-rough">0.48</strong>
+          </div>
+          <div class="pbr-cell">
+            <span>ACCENT</span>
+            <strong id="pbr-accent">#E87B35</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 05: EDITIONS, SILHOUETTE MORPH & RESERVATION (Scroll 100%) -->
+    <section id="scene-05" class="scene scene--left" data-scene-index="4" data-scene-name="EDITIONS">
+      <div class="scene__viewport-spacer" aria-hidden="true"></div>
+      <div class="glass-card editions-card" data-cursor="SELECT">
+        <div class="card-header mono">
+          <span>05 // ATELIER COLLECTION</span>
+          <span class="accent-tag">2026 ALLOCATION</span>
+        </div>
+
+        <h2 class="section-title">
+          Choose Your <span class="serif-italic">Silhouette</span>
+        </h2>
+
+        <div class="edition-list" role="radiogroup" aria-label="Select WH-1000XM6 Edition">
+          <button class="edition-card is-selected" type="button" role="radio" aria-checked="true" data-edition="standard">
+            <div class="edition-card__top">
+              <div>
+                <span class="edition-tier mono">EDITION 01</span>
+                <h3 class="edition-name">WH-1000XM6 Standard</h3>
+              </div>
+              <span class="edition-price mono">$449</span>
+            </div>
+            <p class="edition-specs mono">254G CARBON COMPOSITE · 30MM DOME · QN3 · 30H ANC · COMPACT MAGNETIC CASE</p>
+          </button>
+
+          <button class="edition-card" type="button" role="radio" aria-checked="false" data-edition="mastering">
+            <div class="edition-card__top">
+              <div>
+                <span class="edition-tier mono">EDITION 02</span>
+                <h3 class="edition-name">WH-1000XM6 Spatial Mastering</h3>
+              </div>
+              <span class="edition-price mono">$549</span>
+            </div>
+            <p class="edition-specs mono">REINFORCED TI-YOKE · WIDE ACOUSTIC CHAMBER · LDAC / LC3 · BALANCED 4.4MM CABLE</p>
+          </button>
+
+          <button class="edition-card" type="button" role="radio" aria-checked="false" data-edition="monolith">
+            <div class="edition-card__top">
+              <div>
+                <span class="edition-tier mono">EDITION 03 // LIMITED</span>
+                <h3 class="edition-name">WH-1000XM6 Atelier Monolith</h3>
+              </div>
+              <span class="edition-price mono">$799</span>
+            </div>
+            <p class="edition-specs mono">CNC TITANIUM CUPS · INDUCTION LEVITATION PLINTH · SERIALIZED MINATO ENGRAVING</p>
+          </button>
+        </div>
+
+        <div class="edition-footer">
+          <button id="reserve-cta-btn" class="btn btn--primary btn--full" type="button" data-cursor="RESERVE">
+            <span>RESERVE ALLOCATION</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" />
+            </svg>
+          </button>
+          <p class="edition-footnote mono">COMPLIMENTARY TOKYO ATELIER CALIBRATION CERTIFICATE INCLUDED</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALLOCATION / RESERVATION MODAL -->
+  <div id="reservation-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__dialog glass-card">
+      <button id="modal-close-btn" class="modal__close" type="button" aria-label="Close reservation dialog" data-modal-close>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+
+      <div id="modal-form-view">
+        <div class="card-header mono">
+          <span>ALLOCATION REQUEST</span>
+          <span id="modal-serial" class="accent-tag">XM6-TYO-0482</span>
+        </div>
+
+        <h2 id="modal-title" class="section-title">
+          Reserve <span class="serif-italic">Unit</span>
+        </h2>
+
+        <div class="modal-summary mono">
+          <div class="modal-summary__row">
+            <span>EDITION</span>
+            <strong id="modal-edition">WH-1000XM6 Standard</strong>
+          </div>
+          <div class="modal-summary__row">
+            <span>FINISH</span>
+            <strong id="modal-finish">Obsidian Matte</strong>
+          </div>
+          <div class="modal-summary__row">
+            <span>ALLOCATION</span>
+            <strong id="modal-price">$449</strong>
+          </div>
+        </div>
+
+        <form id="reservation-form" class="modal-form">
+          <label for="reserve-email" class="mono">CONCIERGE EMAIL</label>
+          <input id="reserve-email" type="email" required placeholder="listener@atelier.jp" autocomplete="email" />
+
+          <label for="reserve-note" class="mono">ACOUSTIC PROFILE (OPTIONAL)</label>
+          <input id="reserve-note" type="text" placeholder="e.g., Neutral Studio Curve · Engraving Initials" maxlength="48" />
+
+          <button type="submit" class="btn btn--primary btn--full">
+            CONFIRM SERIAL ALLOCATION
+          </button>
+        </form>
+      </div>
+
+      <div id="modal-success-view" class="modal-success" hidden>
+        <div class="modal-success__badge mono">ALLOCATION CONFIRMED</div>
+        <h2 class="section-title">Serial <span class="serif-italic">Locked.</span></h2>
+        <p class="section-copy">
+          Your bespoke <strong>Sony WH-1000XM6</strong> build slot has been registered for QN3 acoustic bench calibration.
+        </p>
+        <div class="modal-ticket mono">
+          <div><span>SERIAL NO.</span><strong id="confirmed-serial">XM6-TYO-0482</strong></div>
+          <div><span>BUILD</span><strong id="confirmed-build">Standard · Obsidian Matte</strong></div>
+          <div><span>DISPATCH</span><strong id="confirmed-email">listener@atelier.jp</strong></div>
+        </div>
+        <button id="modal-done-btn" type="button" class="btn btn--ghost btn--full" data-modal-close>
+          RETURN TO 3D STAGE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION FOR SNAPSHOT / ACTIONS -->
+  <div id="toast" class="toast mono" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
